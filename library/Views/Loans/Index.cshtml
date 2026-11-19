@@ -1,46 +1,85 @@
 ﻿@model List<LoanView>
 @{
     ViewData["Title"] = "Loans";
+    var outCount = Model.Count(l => l.Status == "Out");
+    var overdueCount = Model.Count(l => l.Status == "Overdue");
+    var returnedCount = Model.Count(l => l.Status == "Returned");
 }
- 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h1 class="mb-0">Loans</h1>
-        <p class="text-muted mb-0">@Model.Count loans, newest first</p>
-    </div>
-    <a asp-action="Borrow" class="btn btn-primary">Borrow a book</a>
-</div>
- 
-<table class="table table-striped table-hover align-middle">
-    <thead class="table-dark">
-        <tr>
-            <th>Member</th>
-            <th>Book</th>
-            <th>Loaned</th>
-            <th>Due</th>
-            <th>Status</th>
-            <th style="width:7rem"></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var loan in Model)
-        {
-            <tr>
-                <td>@loan.MemberName</td>
-                <td>@loan.BookTitle</td>
-                <td>@(loan.LoanedOn.ToString("yyyy-MM-dd"))</td>
-                <td>@(loan.LoanedOn.AddDays(loan.DaysAllowed).ToString("yyyy-MM-dd"))</td>
-                <td><span class="badge @(loan.Status == "Overdue" ? "text-bg-danger" : loan.Status == "Out" ? "text-bg-warning" : "text-bg-secondary")">@loan.Status</span></td>
-                <td class="text-end">
-                                        @if (loan.ReturnedOn == null)
-                    {
-                        <form asp-action="Return" asp-route-id="@loan.LoanId" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-success">Return</button>
-                        </form>
-                    }
 
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="p-4 mb-4 rounded-3 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <span class="badge text-bg-dark mb-1">Circulation Desk</span>
+        <h1 class="h2 mb-1">Loan Register</h1>
+        <p class="text-muted mb-0">Showing <strong>@Model.Count</strong> loans ordered from newest to oldest</p>
+    </div>
+    <a asp-action="Borrow" class="btn btn-dark px-3 py-2">+ Borrow a book</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-warning-subtle shadow-sm">
+            <div class="card-body py-3">
+                <div class="small text-uppercase text-muted fw-semibold">Currently Out</div>
+                <div class="fs-4 fw-bold text-warning-emphasis">@outCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger-subtle shadow-sm">
+            <div class="card-body py-3">
+                <div class="small text-uppercase text-muted fw-semibold">Overdue</div>
+                <div class="fs-4 fw-bold text-danger">@overdueCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-secondary-subtle shadow-sm">
+            <div class="card-body py-3">
+                <div class="small text-uppercase text-muted fw-semibold">Returned</div>
+                <div class="fs-4 fw-bold text-secondary">@returnedCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light border-bottom">
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Borrowed</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th class="text-end" style="width:8rem">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model)
+                {
+                    var badgeClass = loan.Status == "Overdue"
+                        ? "bg-danger-subtle text-danger border border-danger-subtle"
+                        : loan.Status == "Out"
+                            ? "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+                            : "bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle";
+                    <tr>
+                        <td class="fw-medium">@loan.MemberName</td>
+                        <td>@loan.BookTitle</td>
+                        <td class="text-muted">@(loan.LoanedOn.ToString("yyyy-MM-dd"))</td>
+                        <td class="text-muted">@(loan.LoanedOn.AddDays(loan.DaysAllowed).ToString("yyyy-MM-dd"))</td>
+                        <td><span class="badge rounded-pill px-3 py-2 @badgeClass">@loan.Status</span></td>
+                        <td class="text-end">
+                            @if (loan.ReturnedOn == null)
+                            {
+                                <form asp-action="Return" asp-route-id="@loan.LoanId" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Mark Returned</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

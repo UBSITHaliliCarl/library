@@ -30,5 +30,7 @@
 </div>
 @if (ViewBag.Error != null)
 {
-    <div class="alert alert-danger">@ViewBag.Error</div>
+    <div class="alert alert-danger border-start border-4 border-danger shadow-sm" role="alert">
+        <strong>Action blocked:</strong> @ViewBag.Error
+    </div>
 }
